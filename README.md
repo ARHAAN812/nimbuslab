@@ -19,7 +19,7 @@ NimbusLab is a small IaaS control plane for a simulated four-host ABES lab. It d
 
 ```mermaid
 flowchart LR
-  Browser[Static HTML/CSS/JS UI<br/>Vercel or Netlify] -->|REST + tenant context| API[Node API<br/>Render free]
+  Browser[Static HTML/CSS/JS UI<br/>Vercel Hobby] -->|REST + tenant context| API[Node serverless functions<br/>Vercel Hobby]
   API -->|hosts / VMs / events / settings| DB[(Supabase Postgres<br/>free tier)]
 ```
 
@@ -29,22 +29,20 @@ The app is stateless when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are con
 
 Requires Node.js 20 or later.
 
-1. In Supabase, create a free project, open SQL Editor, and run [`schema.sql`](schema.sql).
-2. Copy `.env.example` to `.env` and fill in `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in your local environment. Never commit `.env` or expose the service role key to the browser.
-3. `npm install && npm start` starts the API on port 3000.
-4. Serve this directory's static files with any local static server, then open `index.html`. Set `localStorage.nimbus_api` to your API URL if it differs from `http://localhost:3000`.
+1. In Supabase, create a free project and run [`schema.sql`](schema.sql) in SQL Editor.
+2. For local development, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in your local environment, then run `npm install && npm start`. Never commit `.env` or expose the service role key to the browser.
+3. Open `index.html` through a local static server. Local UI defaults to `http://localhost:3000`; hosted UI calls `/api/*` on the same domain.
 
-Without database variables the server runs in-memory demo mode; the UI still works, but persistence is unavailable.
+Without database variables the local server uses in-memory demo mode. Persistence requires the cloud database credentials.
 
-## Deployment (free plans only; no card)
+## Deployment (Vercel Hobby; free plan)
 
-1. Create a public GitHub repository and push from your own account. Add this directory as repository root or deploy it as a subdirectory.
-2. Create the Supabase tables using `schema.sql`; keep the project on its free plan and do not add a payment method.
-3. Deploy the Node API on Render's free web service with `render.yaml`; set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `COMMIT_SHA` as Render environment variables. Configure `https://YOUR-API.onrender.com/health` as the health URL. Render may sleep while idle.
-4. Deploy `index.html`, `style.css`, and `app.js` to Vercel Hobby or Netlify Free. In the browser console set `localStorage.setItem('nimbus_api','https://YOUR-API.onrender.com')`, then reload. (For a polished deployment, configure the API base URL in the frontend before deployment.)
-5. Use only provider free tiers, never enter card details, and check platform limits. Keep the app available through the evaluation period.
+1. Import the public GitHub repository `ARHAAN812/nimbuslab` into a Vercel Hobby project with the repository root as the root directory and the **Other** preset.
+2. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as Vercel project environment variables for Production and Preview. Keep the service role key secret and out of GitHub. Set `COMMIT_SHA` if you want the health response to show an explicit commit; Vercel's commit variable is also used automatically.
+3. Deploy. `api/[...path].js` serves `/api/*`, and `vercel.json` rewrites `/health` to the serverless health handler.
+4. Use only Vercel Hobby and Supabase Free; never add card details or upgrade. Check quotas and keep the app available through the evaluation period.
 
-**Deployment status:** This workspace contains the source, not deployed services. Live frontend/backend URLs and a hosted database require your own GitHub and approved provider accounts; no credentials were provided and no account was created.
+**Current status:** Supabase Free database and schema are created. GitHub repository and Vercel frontend are live. The latest serverless API routes still need to be pushed and deployed, and the Supabase environment variables must be set in Vercel before persistence and API operations work.
 
 ## API
 
